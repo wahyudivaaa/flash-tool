@@ -1,0 +1,11 @@
+.git/
+node_modules/
+.env
+.env.*
+*.log
+*.zip
+*.crx
+*.pem
+*.key
+.DS_Store
+Thumbs.db
