@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flash tool</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell" aria-live="polite">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Flash tab runner</p>
+          <h1>Flash tool</h1>
+          <p class="lede">Queue authorized ChatGPT workspace joins inside the active tab. Popup closed? The tab runner keeps going.</p>
+        </div>
+        <div class="bolt-mark" aria-hidden="true">
+          <span></span>
+        </div>
+      </section>
+
+      <div id="siteNotice" class="notice" hidden>
+        Open <strong>chatgpt.com</strong> or <strong>chat.openai.com</strong>, sign in, then click Flash tool again.
+      </div>
+
+      <section class="panel session-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Session source</h2>
+            <p>Use the active ChatGPT tab or paste a local <code>/api/auth/session</code> JSON.</p>
+          </div>
+          <span id="sessionState" class="state-pill muted">Not loaded</span>
+        </div>
+
+        <div class="mode-grid" role="radiogroup" aria-label="Session source mode">
+          <label class="mode-card">
+            <input type="radio" name="sessionMode" value="auto" checked />
+            <span>
+              <strong>Auto detect</strong>
+              <small>Read from ChatGPT tab</small>
+            </span>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="sessionMode" value="manual" />
+            <span>
+              <strong>Manual JSON</strong>
+              <small>Paste or import locally</small>
+            </span>
+          </label>
+        </div>
+
+        <div id="autoSessionControls" class="session-mode-pane">
+          <div class="actions two-up">
+            <button id="fetchSessionButton" class="button primary" type="button">Fetch session</button>
+            <button id="copySessionButton" class="button ghost" type="button" disabled>Copy active JSON</button>
+          </div>
+        </div>
+
+        <div id="manualSessionControls" class="session-mode-pane" hidden>
+          <label class="field-label" for="manualJsonInput">Session JSON</label>
+          <textarea id="manualJsonInput" class="manual-json-input" rows="4" spellcheck="false" placeholder='{ "accessToken": "...", "user": { "email": "..." } }'></textarea>
+          <p id="manualHelp" class="help-text">Manual JSON is parsed locally and passed to the tab runner only in memory.</p>
+          <div class="actions two-up">
+            <button id="parseManualButton" class="button primary" type="button">Use manual JSON</button>
+            <button id="importManualButton" class="button ghost" type="button">Import file</button>
+          </div>
+          <input id="manualFileInput" class="file-input" type="file" accept="application/json,.json,.txt" />
+        </div>
+
+        <dl id="sessionSummary" class="summary-grid" hidden>
+          <div>
+            <dt>User</dt>
+            <dd id="summaryUser">-</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd id="summaryEmail">-</dd>
+          </div>
+          <div>
+            <dt>Access token</dt>
+            <dd id="summaryToken">-</dd>
+          </div>
+          <div>
+            <dt>Expires</dt>
+            <dd id="summaryExpires">-</dd>
+          </div>
+        </dl>
+
+      </section>
+
+      <section class="panel job-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>Join job</h2>
+            <p id="jobMeta">Start a queue, then you can close this popup while the ChatGPT tab keeps working.</p>
+          </div>
+          <span id="jobState" class="state-pill muted">Idle</span>
+        </div>
+
+        <div class="progress-strip" aria-hidden="true">
+          <span id="progressFill"></span>
+        </div>
+        <p id="progressText" class="progress-text">No active queue</p>
+      </section>
+
+      <section class="panel workspace-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Workspaces</h2>
+            <p>Paste one or many workspace IDs. New lines, commas, and spaces all work.</p>
+          </div>
+        </div>
+
+        <label class="field-label" for="workspaceInput">Workspace IDs</label>
+        <textarea id="workspaceInput" rows="5" spellcheck="false" placeholder="abc123...&#10;def456..."></textarea>
+        <p id="inputHelp" class="help-text">Use only workspace IDs you are authorized or invited to join.</p>
+
+        <div class="actions two-up queue-actions">
+          <button id="joinButton" class="button join" type="button">Start join</button>
+          <button id="cancelJobButton" class="button danger" type="button" disabled>Cancel</button>
+        </div>
+      </section>
+
+      <section class="panel detect-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>Detected workspaces</h2>
+            <p id="detectMeta">Scan ChatGPT account data, then leave a detected workspace only after confirmation.</p>
+          </div>
+          <span id="detectState" class="state-pill muted">Not scanned</span>
+        </div>
+        <div class="actions two-up">
+          <button id="detectButton" class="button ghost" type="button">Detect workspaces</button>
+          <button id="fillDetectedButton" class="button ghost" type="button" disabled>Use accessible IDs</button>
+        </div>
+        <ol id="detectedList" class="detected-list" aria-label="Detected ChatGPT workspaces">
+          <li class="empty-log">No workspace scan yet.</li>
+        </ol>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-head compact">
+          <h2>Result log</h2>
+          <button id="clearLogButton" class="text-button" type="button">Clear</button>
+        </div>
+        <ol id="resultLog" class="result-log" aria-label="Workspace join results">
+          <li class="empty-log">No workspace attempts yet.</li>
+        </ol>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
