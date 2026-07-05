@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Flash tool logo">
+  <defs>
+    <radialGradient id="g" cx="32%" cy="18%" r="88%">
+      <stop offset="0" stop-color="#9dff62"/>
+      <stop offset="0.32" stop-color="#42f77b"/>
+      <stop offset="1" stop-color="#0a1710"/>
+    </radialGradient>
+    <linearGradient id="b" x1="34" y1="12" x2="92" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f0ff82"/>
+      <stop offset="0.55" stop-color="#42f77b"/>
+      <stop offset="1" stop-color="#10a858"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#0a1710"/>
+  <circle cx="38" cy="24" r="82" fill="url(#g)" opacity="0.64"/>
+  <path d="M75 8 28 70h31l-12 50 53-70H68L75 8Z" fill="url(#b)"/>
+  <path d="M75 8 28 70h31l-12 50 53-70H68L75 8Z" fill="none" stroke="#edffef" stroke-opacity="0.54" stroke-width="5" stroke-linejoin="round"/>
+</svg>
