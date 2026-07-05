@@ -620,3 +620,50 @@ textarea::placeholder {
     scroll-behavior: auto !important;
   }
 }
+
+.text-input,
+select {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--flash-line);
+  border-radius: var(--radius-sm);
+  background: rgba(7, 16, 10, 0.74);
+  color: var(--flash-text);
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  outline: none;
+}
+
+.text-input:focus,
+select:focus,
+.output-area:focus {
+  border-color: var(--flash-green-line);
+  box-shadow: 0 0 0 3px rgba(66, 247, 123, 0.12);
+}
+
+.warning-box {
+  padding: var(--space-3);
+  border: 1px solid var(--flash-amber-soft);
+  border-radius: var(--radius-sm);
+  background: var(--flash-amber-soft);
+  color: var(--flash-amber);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.output-area {
+  min-height: 128px;
+  resize: vertical;
+}
+
+.alias-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(88px, 0.7fr);
+  gap: var(--space-3);
+}
+
+.alias-grid .field-label {
+  display: grid;
+  gap: var(--space-2);
+}

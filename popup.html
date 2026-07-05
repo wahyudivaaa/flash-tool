@@ -88,6 +88,22 @@
         </dl>
 
       </section>
+      <section class="panel converter-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>CPA JSON converter</h2>
+            <p>Convert the active or manual ChatGPT session into CPA <code>codex</code> JSON locally.</p>
+          </div>
+          <span id="converterState" class="state-pill muted">Local only</span>
+        </div>
+        <div class="warning-box">Output contains credentials. Copy only when you intend to use it, and do not share screenshots or logs.</div>
+        <div class="actions two-up">
+          <button id="convertCpaButton" class="button primary" type="button" disabled>Convert active session</button>
+          <button id="copyCpaButton" class="button ghost" type="button" disabled>Copy CPA JSON</button>
+        </div>
+        <label class="field-label" for="cpaOutput">CPA output</label>
+        <textarea id="cpaOutput" class="manual-json-input output-area" rows="6" spellcheck="false" readonly placeholder="CPA JSON will appear here after conversion."></textarea>
+      </section>
 
       <section class="panel job-panel">
         <div class="panel-head compact">
@@ -139,6 +155,38 @@
         </ol>
       </section>
 
+      <section class="panel alias-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>Email alias tools</h2>
+            <p>Generate Gmail dot aliases or plus aliases for Gmail/Outlook-style inboxes.</p>
+          </div>
+          <span id="aliasState" class="state-pill muted">Ready</span>
+        </div>
+        <label class="field-label" for="aliasEmailInput">Base email</label>
+        <input id="aliasEmailInput" class="text-input" type="email" spellcheck="false" placeholder="flashdev@gmail.com" />
+        <div class="alias-grid">
+          <label class="field-label" for="aliasProvider">Mode
+            <select id="aliasProvider">
+              <option value="gmail-dot">Gmail dot trick</option>
+              <option value="gmail-plus">Gmail plus aliases</option>
+              <option value="outlook-plus">Outlook plus aliases</option>
+            </select>
+          </label>
+          <label class="field-label" for="aliasCount">Limit
+            <input id="aliasCount" class="text-input" type="number" min="1" max="256" value="32" />
+          </label>
+        </div>
+        <label class="field-label" for="aliasTags">Plus tags</label>
+        <input id="aliasTags" class="text-input" type="text" spellcheck="false" placeholder="chatgpt, k12, codex" />
+        <p id="aliasHelp" class="help-text">Gmail dot aliases work only for Gmail/Googlemail. Plus aliases are receive-only subaddresses and some websites may reject +.</p>
+        <div class="actions two-up">
+          <button id="generateAliasesButton" class="button primary" type="button">Generate aliases</button>
+          <button id="copyAliasesButton" class="button ghost" type="button" disabled>Copy aliases</button>
+        </div>
+        <textarea id="aliasOutput" class="manual-json-input output-area" rows="5" spellcheck="false" readonly placeholder="Generated aliases will appear here."></textarea>
+      </section>
+
       <section class="panel log-panel">
         <div class="panel-head compact">
           <h2>Result log</h2>
@@ -150,6 +198,7 @@
       </section>
     </main>
 
+    <script src="shared/cpa-converter.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

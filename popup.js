@@ -20,6 +20,19 @@ const elements = {
   summaryEmail: document.getElementById('summaryEmail'),
   summaryToken: document.getElementById('summaryToken'),
   summaryExpires: document.getElementById('summaryExpires'),
+  converterState: document.getElementById('converterState'),
+  convertCpaButton: document.getElementById('convertCpaButton'),
+  copyCpaButton: document.getElementById('copyCpaButton'),
+  cpaOutput: document.getElementById('cpaOutput'),
+  aliasState: document.getElementById('aliasState'),
+  aliasEmailInput: document.getElementById('aliasEmailInput'),
+  aliasProvider: document.getElementById('aliasProvider'),
+  aliasCount: document.getElementById('aliasCount'),
+  aliasTags: document.getElementById('aliasTags'),
+  aliasHelp: document.getElementById('aliasHelp'),
+  generateAliasesButton: document.getElementById('generateAliasesButton'),
+  copyAliasesButton: document.getElementById('copyAliasesButton'),
+  aliasOutput: document.getElementById('aliasOutput'),
   workspaceInput: document.getElementById('workspaceInput'),
   inputHelp: document.getElementById('inputHelp'),
   detectButton: document.getElementById('detectButton'),
@@ -46,6 +59,8 @@ let pollTimer = null;
 let latestJobState = null;
 let latestDetectedWorkspaces = [];
 let leaveWorkspaceIdsInProgress = new Set();
+let latestCpaJson = '';
+let latestAliases = [];
 
 function hasExtensionTabsApi() {
   return Boolean(globalThis.chrome?.tabs?.query && globalThis.chrome?.tabs?.sendMessage);
@@ -87,12 +102,15 @@ function setControlsEnabled(enabled) {
   elements.parseManualButton.disabled = sessionMode !== 'manual';
   elements.importManualButton.disabled = sessionMode !== 'manual';
   elements.copySessionButton.disabled = !fullSessionJson;
+  elements.convertCpaButton.disabled = !fullSessionJson;
+  elements.copyCpaButton.disabled = !latestCpaJson;
+  elements.generateAliasesButton.disabled = false;
+  elements.copyAliasesButton.disabled = latestAliases.length === 0;
   elements.detectButton.disabled = !enabled || !sessionReady;
   elements.joinButton.disabled = !enabled || !sessionReady || Boolean(latestJobState?.running);
   elements.cancelJobButton.disabled = !enabled || !latestJobState?.running;
   elements.fillDetectedButton.disabled = !enabled || !sessionReady || !latestDetectedWorkspaces.some((workspace) => workspace.status === 'accessible');
 }
-
 function setSessionState(text, tone = 'muted') {
   elements.sessionState.textContent = text;
   elements.sessionState.className = `state-pill ${tone}`.trim();
@@ -128,6 +146,21 @@ function setWorkspaceHelp(message, tone = 'neutral') {
 function setManualHelp(message, tone = 'neutral') {
   elements.manualHelp.textContent = message;
   elements.manualHelp.style.color = tone === 'error' ? 'var(--flash-red)' : 'var(--flash-text-muted)';
+}
+
+function setConverterState(text, tone = 'muted') {
+  elements.converterState.textContent = text;
+  elements.converterState.className = `state-pill ${tone}`.trim();
+}
+
+function setAliasState(text, tone = 'muted') {
+  elements.aliasState.textContent = text;
+  elements.aliasState.className = `state-pill ${tone}`.trim();
+}
+
+function setAliasHelp(message, tone = 'neutral') {
+  elements.aliasHelp.textContent = message;
+  elements.aliasHelp.style.color = tone === 'error' ? 'var(--flash-red)' : 'var(--flash-text-muted)';
 }
 
 function summarizeSession(session) {
@@ -464,6 +497,7 @@ async function fetchSession() {
 
     autoSessionJson = response.session;
     fullSessionJson = response.session;
+    clearCpaOutput();
     setSessionSummary(response.summary);
     elements.copySessionButton.disabled = false;
     setSessionState('Loaded', '');
@@ -488,6 +522,7 @@ function useManualSession() {
     manualSessionJson = session;
     fullSessionJson = session;
     setSessionSummary(summarizeSession(session));
+    clearCpaOutput();
     elements.copySessionButton.disabled = false;
     setSessionState('Manual', '');
     setManualHelp('Manual session is valid and ready for detect, join, and leave flows. It is not stored.');
@@ -519,6 +554,70 @@ async function handleManualFileSelection() {
   } catch (error) {
     setManualHelp(error instanceof Error ? error.message : 'Unable to read imported session file.', 'error');
   }
+}
+
+function clearCpaOutput() {
+  latestCpaJson = '';
+  elements.cpaOutput.value = '';
+  elements.copyCpaButton.disabled = true;
+  setConverterState('Local only', 'muted');
+}
+
+function convertActiveSessionToCpa() {
+  if (!fullSessionJson) {
+    setConverterState('No session', 'muted');
+    renderLogItem({ status: 'failed', workspaceId: 'converter', message: 'Load auto session or parse manual JSON first.' });
+    return;
+  }
+
+  try {
+    latestCpaJson = FlashToolConverter.stringifyCpa(fullSessionJson);
+    elements.cpaOutput.value = latestCpaJson;
+    elements.copyCpaButton.disabled = false;
+    setConverterState('Converted', '');
+    renderLogItem({ status: 'info', workspaceId: 'converter', message: 'CPA JSON generated locally. Output contains credentials.' });
+  } catch (error) {
+    latestCpaJson = '';
+    elements.cpaOutput.value = '';
+    elements.copyCpaButton.disabled = true;
+    setConverterState('Failed', 'muted');
+    renderLogItem({ status: 'failed', workspaceId: 'converter', message: error instanceof Error ? error.message : 'CPA conversion failed.' });
+  }
+}
+
+async function copyCpaJson() {
+  if (!latestCpaJson) return;
+  await navigator.clipboard.writeText(latestCpaJson);
+  setConverterState('Copied', '');
+}
+
+function generateAliases() {
+  try {
+    latestAliases = FlashToolConverter.generateEmailAliases({
+      email: elements.aliasEmailInput.value,
+      provider: elements.aliasProvider.value,
+      tags: elements.aliasTags.value,
+      count: elements.aliasCount.value
+    });
+    elements.aliasOutput.value = latestAliases.join('\n');
+    elements.copyAliasesButton.disabled = latestAliases.length === 0;
+    setAliasState(`${latestAliases.length} aliases`, '');
+    setAliasHelp(elements.aliasProvider.value === 'gmail-dot'
+      ? 'Gmail ignores dots in the local part for gmail.com/googlemail.com delivery.'
+      : 'Plus aliases use +tag receive-only subaddressing. Some websites may reject + in signup forms.');
+  } catch (error) {
+    latestAliases = [];
+    elements.aliasOutput.value = '';
+    elements.copyAliasesButton.disabled = true;
+    setAliasState('Failed', 'muted');
+    setAliasHelp(error instanceof Error ? error.message : 'Unable to generate aliases.', 'error');
+  }
+}
+
+async function copyAliases() {
+  if (!latestAliases.length) return;
+  await navigator.clipboard.writeText(latestAliases.join('\n'));
+  setAliasState('Copied', '');
 }
 
 async function startJoinJob() {
@@ -694,6 +793,10 @@ async function initialize() {
 
 elements.fetchSessionButton.addEventListener('click', fetchSession);
 elements.copySessionButton.addEventListener('click', copySessionJson);
+elements.convertCpaButton.addEventListener('click', convertActiveSessionToCpa);
+elements.copyCpaButton.addEventListener('click', copyCpaJson);
+elements.generateAliasesButton.addEventListener('click', generateAliases);
+elements.copyAliasesButton.addEventListener('click', copyAliases);
 elements.parseManualButton.addEventListener('click', useManualSession);
 elements.importManualButton.addEventListener('click', importManualSessionFile);
 elements.manualFileInput.addEventListener('change', handleManualFileSelection);
@@ -703,6 +806,8 @@ elements.manualJsonInput.addEventListener('input', () => {
     fullSessionJson = null;
     elements.sessionSummary.hidden = true;
     setSessionState('Manual needed', 'muted');
+    clearCpaOutput();
+    clearCpaOutput();
     setManualHelp('Parse the pasted JSON before running workspace actions.');
     setControlsEnabled(Boolean(activeTab?.url && isChatGptUrl(activeTab.url)));
   }
