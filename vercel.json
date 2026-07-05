@@ -8,12 +8,5 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/", "destination": "/web/index.html" },
-    { "source": "/app.js", "destination": "/web/app.js" },
-    { "source": "/styles.css", "destination": "/web/styles.css" },
-    { "source": "/cpa-converter.js", "destination": "/web/cpa-converter.js" },
-    { "source": "/icon.svg", "destination": "/web/icon.svg" }
   ]
 }
