@@ -1,0 +1,87 @@
+const elements = {
+  sessionInput: document.getElementById('sessionInput'),
+  convertButton: document.getElementById('convertButton'),
+  copyCpaButton: document.getElementById('copyCpaButton'),
+  clearButton: document.getElementById('clearButton'),
+  cpaOutput: document.getElementById('cpaOutput'),
+  convertState: document.getElementById('convertState'),
+  aliasEmail: document.getElementById('aliasEmail'),
+  aliasProvider: document.getElementById('aliasProvider'),
+  aliasCount: document.getElementById('aliasCount'),
+  aliasTags: document.getElementById('aliasTags'),
+  aliasHelp: document.getElementById('aliasHelp'),
+  aliasOutput: document.getElementById('aliasOutput'),
+  aliasState: document.getElementById('aliasState'),
+  generateAliasesButton: document.getElementById('generateAliasesButton'),
+  copyAliasesButton: document.getElementById('copyAliasesButton')
+};
+
+let latestCpaJson = '';
+let latestAliases = [];
+
+function setState(element, text) {
+  element.textContent = text;
+}
+
+function convertSession() {
+  try {
+    latestCpaJson = FlashToolConverter.stringifyCpa(elements.sessionInput.value);
+    elements.cpaOutput.value = latestCpaJson;
+    elements.copyCpaButton.disabled = false;
+    setState(elements.convertState, 'Converted');
+  } catch (error) {
+    latestCpaJson = '';
+    elements.cpaOutput.value = '';
+    elements.copyCpaButton.disabled = true;
+    setState(elements.convertState, error instanceof Error ? error.message : 'Failed');
+  }
+}
+
+async function copyCpa() {
+  if (!latestCpaJson) return;
+  await navigator.clipboard.writeText(latestCpaJson);
+  setState(elements.convertState, 'Copied');
+}
+
+function clearAll() {
+  latestCpaJson = '';
+  elements.sessionInput.value = '';
+  elements.cpaOutput.value = '';
+  elements.copyCpaButton.disabled = true;
+  setState(elements.convertState, 'Idle');
+}
+
+function generateAliases() {
+  try {
+    latestAliases = FlashToolConverter.generateEmailAliases({
+      email: elements.aliasEmail.value,
+      provider: elements.aliasProvider.value,
+      tags: elements.aliasTags.value,
+      count: elements.aliasCount.value
+    });
+    elements.aliasOutput.value = latestAliases.join('\n');
+    elements.copyAliasesButton.disabled = latestAliases.length === 0;
+    setState(elements.aliasState, `${latestAliases.length} aliases`);
+    elements.aliasHelp.textContent = elements.aliasProvider.value === 'gmail-dot'
+      ? 'Gmail ignores dots in gmail.com/googlemail.com local parts. Generated addresses route to the same inbox.'
+      : 'Plus aliases use +tag receive-only subaddressing. Outlook.com and Exchange Online support this, but some signup forms reject +.';
+  } catch (error) {
+    latestAliases = [];
+    elements.aliasOutput.value = '';
+    elements.copyAliasesButton.disabled = true;
+    setState(elements.aliasState, 'Failed');
+    elements.aliasHelp.textContent = error instanceof Error ? error.message : 'Alias generation failed.';
+  }
+}
+
+async function copyAliases() {
+  if (!latestAliases.length) return;
+  await navigator.clipboard.writeText(latestAliases.join('\n'));
+  setState(elements.aliasState, 'Copied');
+}
+
+elements.convertButton.addEventListener('click', convertSession);
+elements.copyCpaButton.addEventListener('click', copyCpa);
+elements.clearButton.addEventListener('click', clearAll);
+elements.generateAliasesButton.addEventListener('click', generateAliases);
+elements.copyAliasesButton.addEventListener('click', copyAliases);

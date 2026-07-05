@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'self'; form-action 'none'" />
+    <base href="/web/" />
+    <title>Flash tool Web</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Flash tool web</p>
+          <h1>Local CPA converter and email alias generator</h1>
+          <p class="lede">Paste ChatGPT session JSON locally, convert it to CPA <code>codex</code> JSON, and generate Gmail or Outlook aliases. No API routes, no uploads, no analytics.</p>
+        </div>
+        <img src="icon.svg" alt="Flash tool logo" />
+      </section>
+
+      <section class="notice">
+        Browser web pages cannot auto-detect your ChatGPT session across origins. Use the Chrome extension for auto-detect, or paste a local <code>/api/auth/session</code> JSON below.
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>CPA JSON converter</h2>
+              <p>Local-only transformation into the CPA <code>type: codex</code> shape.</p>
+            </div>
+            <span id="convertState" class="pill">Idle</span>
+          </div>
+          <label for="sessionInput">Session JSON</label>
+          <textarea id="sessionInput" rows="14" spellcheck="false" placeholder='{ "accessToken": "...", "user": { "email": "you@example.com" } }'></textarea>
+          <div class="actions">
+            <button id="convertButton" type="button">Convert to CPA JSON</button>
+            <button id="copyCpaButton" class="ghost" type="button" disabled>Copy CPA JSON</button>
+            <button id="clearButton" class="ghost" type="button">Clear</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Output</h2>
+              <p>Generated credentials remain in this browser tab until you clear or close it.</p>
+            </div>
+          </div>
+          <div class="warning">CPA JSON contains tokens. Do not publish it, log it, or share screenshots.</div>
+          <textarea id="cpaOutput" rows="19" readonly spellcheck="false" placeholder="Converted CPA JSON appears here."></textarea>
+        </article>
+      </section>
+
+      <section class="panel alias-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Email alias tools</h2>
+            <p>Generate aliases for signup testing and inbox organization.</p>
+          </div>
+          <span id="aliasState" class="pill">Ready</span>
+        </div>
+        <div class="alias-form">
+          <label>Base email
+            <input id="aliasEmail" type="email" placeholder="flashdev@gmail.com" />
+          </label>
+          <label>Mode
+            <select id="aliasProvider">
+              <option value="gmail-dot">Gmail dot trick</option>
+              <option value="gmail-plus">Gmail plus aliases</option>
+              <option value="outlook-plus">Outlook plus aliases</option>
+            </select>
+          </label>
+          <label>Limit
+            <input id="aliasCount" type="number" min="1" max="256" value="32" />
+          </label>
+          <label>Plus tags
+            <input id="aliasTags" type="text" placeholder="chatgpt, k12, codex" />
+          </label>
+        </div>
+        <p id="aliasHelp" class="help">Gmail dot trick applies only to gmail.com/googlemail.com. Plus aliases use +tag subaddressing and may be rejected by some forms.</p>
+        <div class="actions">
+          <button id="generateAliasesButton" type="button">Generate aliases</button>
+          <button id="copyAliasesButton" class="ghost" type="button" disabled>Copy aliases</button>
+        </div>
+        <textarea id="aliasOutput" rows="8" readonly spellcheck="false" placeholder="Generated aliases appear here."></textarea>
+      </section>
+    </main>
+    <script src="cpa-converter.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
