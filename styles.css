@@ -92,3 +92,25 @@ button:disabled { cursor: not-allowed; opacity: 0.46; }
   .hero img { width: 72px; height: 72px; }
   .grid, .alias-form { grid-template-columns: 1fr; }
 }
+.detect-summary {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(85, 242, 139, 0.08);
+  color: var(--muted);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.detect-summary[data-kind="chatgpt-session"],
+.detect-summary[data-kind="converted"] {
+  border-color: rgba(85, 242, 139, 0.4);
+  color: var(--green);
+}
+
+.detect-summary[data-kind="invalid"] {
+  border-color: rgba(255, 123, 123, 0.4);
+  background: rgba(255, 123, 123, 0.1);
+  color: var(--red);
+}

@@ -5,6 +5,7 @@ const elements = {
   clearButton: document.getElementById('clearButton'),
   cpaOutput: document.getElementById('cpaOutput'),
   convertState: document.getElementById('convertState'),
+  detectSummary: document.getElementById('detectSummary'),
   aliasEmail: document.getElementById('aliasEmail'),
   aliasProvider: document.getElementById('aliasProvider'),
   aliasCount: document.getElementById('aliasCount'),
@@ -23,12 +24,27 @@ function setState(element, text) {
   element.textContent = text;
 }
 
+function updateJsonDetection() {
+  const result = FlashToolConverter.detectInputJson(elements.sessionInput.value);
+  elements.detectSummary.textContent = result.message;
+  elements.detectSummary.dataset.kind = result.kind;
+  setState(elements.convertState, result.label);
+  elements.convertButton.disabled = !result.convertible;
+  if (!result.convertible) {
+    latestCpaJson = '';
+    elements.cpaOutput.value = '';
+    elements.copyCpaButton.disabled = true;
+  }
+}
+
 function convertSession() {
   try {
     latestCpaJson = FlashToolConverter.stringifyCpa(elements.sessionInput.value);
     elements.cpaOutput.value = latestCpaJson;
     elements.copyCpaButton.disabled = false;
     setState(elements.convertState, 'Converted');
+    elements.detectSummary.textContent = 'ChatGPT session converted to CPA JSON locally.';
+    elements.detectSummary.dataset.kind = 'converted';
   } catch (error) {
     latestCpaJson = '';
     elements.cpaOutput.value = '';
@@ -48,7 +64,7 @@ function clearAll() {
   elements.sessionInput.value = '';
   elements.cpaOutput.value = '';
   elements.copyCpaButton.disabled = true;
-  setState(elements.convertState, 'Idle');
+  updateJsonDetection();
 }
 
 function generateAliases() {
@@ -80,8 +96,10 @@ async function copyAliases() {
   setState(elements.aliasState, 'Copied');
 }
 
+elements.sessionInput.addEventListener('input', updateJsonDetection);
 elements.convertButton.addEventListener('click', convertSession);
 elements.copyCpaButton.addEventListener('click', copyCpa);
 elements.clearButton.addEventListener('click', clearAll);
 elements.generateAliasesButton.addEventListener('click', generateAliases);
 elements.copyAliasesButton.addEventListener('click', copyAliases);
+updateJsonDetection();

@@ -187,6 +187,66 @@
     };
   }
 
+  function detectInputJson(input) {
+    const text = typeof input === 'string' ? input.trim() : input;
+    if (typeof text === 'string' && !text) {
+      return { ok: false, kind: 'empty', label: 'Waiting for JSON', message: 'Paste a ChatGPT session JSON to detect it.' };
+    }
+
+    let item;
+    try {
+      item = parseJsonObject(input);
+    } catch (error) {
+      return { ok: false, kind: 'invalid', label: 'Invalid JSON', message: error instanceof Error ? error.message : 'Input is not valid JSON.' };
+    }
+
+    if (item.type === 'codex' && firstText(item.access_token)) {
+      return {
+        ok: true,
+        convertible: false,
+        kind: 'cpa',
+        label: 'CPA JSON detected',
+        message: 'This already looks like CPA codex JSON. Paste a ChatGPT session JSON if you need conversion.',
+        email: firstText(item.email),
+        accountId: firstText(item.account_id)
+      };
+    }
+
+    if (Array.isArray(item.accounts)) {
+      return {
+        ok: true,
+        convertible: false,
+        kind: 'sub2api',
+        label: 'sub2api bundle detected',
+        message: `Detected sub2api bundle with ${item.accounts.length} account${item.accounts.length === 1 ? '' : 's'}. Paste a single ChatGPT session JSON for CPA conversion.`
+      };
+    }
+
+    try {
+      const session = normalizeSession(item);
+      return {
+        ok: true,
+        convertible: true,
+        kind: 'chatgpt-session',
+        label: 'ChatGPT session detected',
+        message: `Ready to convert${session.email ? ` for ${session.email}` : ''}${session.account_id ? ` (${session.account_id})` : ''}.`,
+        email: session.email,
+        accountId: session.account_id,
+        hasRefreshToken: Boolean(session.refresh_token),
+        hasIdToken: Boolean(session.id_token),
+        expiresAt: session.expired
+      };
+    } catch (error) {
+      return {
+        ok: true,
+        convertible: false,
+        kind: 'json-object',
+        label: 'JSON detected',
+        message: error instanceof Error ? error.message : 'JSON object detected, but it is not a convertible ChatGPT session.'
+      };
+    }
+  }
+
   function stringifyCpa(input, now = new Date()) {
     return JSON.stringify(convertSessionToCpa(input, now), null, 2);
   }
@@ -242,6 +302,7 @@
 
   return {
     convertSessionToCpa,
+    detectInputJson,
     decodeJwtPayload,
     formatUtc8,
     generateEmailAliases,
