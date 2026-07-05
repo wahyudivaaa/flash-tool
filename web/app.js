@@ -1,6 +1,7 @@
 const elements = {
   sessionInput: document.getElementById('sessionInput'),
   convertButton: document.getElementById('convertButton'),
+  detectClipboardButton: document.getElementById('detectClipboardButton'),
   copyCpaButton: document.getElementById('copyCpaButton'),
   clearButton: document.getElementById('clearButton'),
   cpaOutput: document.getElementById('cpaOutput'),
@@ -34,6 +35,25 @@ function updateJsonDetection() {
     latestCpaJson = '';
     elements.cpaOutput.value = '';
     elements.copyCpaButton.disabled = true;
+  }
+}
+
+async function detectFromClipboard() {
+  if (!navigator.clipboard?.readText) {
+    elements.detectSummary.textContent = 'Clipboard read is not available in this browser. Paste the JSON manually instead.';
+    elements.detectSummary.dataset.kind = 'invalid';
+    setState(elements.convertState, 'Clipboard unavailable');
+    return;
+  }
+
+  try {
+    const text = await navigator.clipboard.readText();
+    elements.sessionInput.value = text;
+    updateJsonDetection();
+  } catch {
+    elements.detectSummary.textContent = 'Clipboard permission was denied. Paste the JSON manually or allow clipboard access.';
+    elements.detectSummary.dataset.kind = 'invalid';
+    setState(elements.convertState, 'Clipboard denied');
   }
 }
 
@@ -97,6 +117,7 @@ async function copyAliases() {
 }
 
 elements.sessionInput.addEventListener('input', updateJsonDetection);
+elements.detectClipboardButton.addEventListener('click', detectFromClipboard);
 elements.convertButton.addEventListener('click', convertSession);
 elements.copyCpaButton.addEventListener('click', copyCpa);
 elements.clearButton.addEventListener('click', clearAll);
