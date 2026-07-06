@@ -788,6 +788,9 @@ async function initialize() {
   }
 
   await pollJobState();
+  if (sessionMode === 'auto') {
+    await fetchSession();
+  }
   startPolling();
 }
 
