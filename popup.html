@@ -88,36 +88,21 @@
         </dl>
 
       </section>
-      <section class="panel converter-panel">
+      <section class="panel detect-panel">
         <div class="panel-head compact">
           <div>
-            <h2>CPA JSON converter</h2>
-            <p>Convert the active or manual ChatGPT session into CPA <code>codex</code> JSON locally.</p>
+            <h2>Detected workspaces</h2>
+            <p id="detectMeta">Scan ChatGPT account data, then leave a detected workspace only after confirmation.</p>
           </div>
-          <span id="converterState" class="state-pill muted">Local only</span>
+          <span id="detectState" class="state-pill muted">Not scanned</span>
         </div>
-        <div class="warning-box">Output contains credentials. Copy only when you intend to use it, and do not share screenshots or logs.</div>
         <div class="actions two-up">
-          <button id="convertCpaButton" class="button primary" type="button" disabled>Convert active session</button>
-          <button id="copyCpaButton" class="button ghost" type="button" disabled>Copy CPA JSON</button>
+          <button id="detectButton" class="button ghost" type="button">Detect workspaces</button>
+          <button id="fillDetectedButton" class="button ghost" type="button" disabled>Use accessible IDs</button>
         </div>
-        <label class="field-label" for="cpaOutput">CPA output</label>
-        <textarea id="cpaOutput" class="manual-json-input output-area" rows="6" spellcheck="false" readonly placeholder="CPA JSON will appear here after conversion."></textarea>
-      </section>
-
-      <section class="panel job-panel">
-        <div class="panel-head compact">
-          <div>
-            <h2>Join job</h2>
-            <p id="jobMeta">Start a queue, then you can close this popup while the ChatGPT tab keeps working.</p>
-          </div>
-          <span id="jobState" class="state-pill muted">Idle</span>
-        </div>
-
-        <div class="progress-strip" aria-hidden="true">
-          <span id="progressFill"></span>
-        </div>
-        <p id="progressText" class="progress-text">No active queue</p>
+        <ol id="detectedList" class="detected-list" aria-label="Detected ChatGPT workspaces">
+          <li class="empty-log">No workspace scan yet.</li>
+        </ol>
       </section>
 
       <section class="panel workspace-panel">
@@ -138,21 +123,45 @@
         </div>
       </section>
 
-      <section class="panel detect-panel">
+      <section class="panel job-panel">
         <div class="panel-head compact">
           <div>
-            <h2>Detected workspaces</h2>
-            <p id="detectMeta">Scan ChatGPT account data, then leave a detected workspace only after confirmation.</p>
+            <h2>Join job</h2>
+            <p id="jobMeta">Start a queue, then you can close this popup while the ChatGPT tab keeps working.</p>
           </div>
-          <span id="detectState" class="state-pill muted">Not scanned</span>
+          <span id="jobState" class="state-pill muted">Idle</span>
         </div>
-        <div class="actions two-up">
-          <button id="detectButton" class="button ghost" type="button">Detect workspaces</button>
-          <button id="fillDetectedButton" class="button ghost" type="button" disabled>Use accessible IDs</button>
+
+        <div class="progress-strip" aria-hidden="true">
+          <span id="progressFill"></span>
         </div>
-        <ol id="detectedList" class="detected-list" aria-label="Detected ChatGPT workspaces">
-          <li class="empty-log">No workspace scan yet.</li>
+        <p id="progressText" class="progress-text">No active queue</p>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-head compact">
+          <h2>Result log</h2>
+          <button id="clearLogButton" class="text-button" type="button">Clear</button>
+        </div>
+        <ol id="resultLog" class="result-log" aria-label="Workspace join results">
+          <li class="empty-log">No workspace attempts yet.</li>
         </ol>
+      </section>
+      <section class="panel converter-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>CPA JSON converter</h2>
+            <p>Convert the active or manual ChatGPT session into CPA <code>codex</code> JSON locally.</p>
+          </div>
+          <span id="converterState" class="state-pill muted">Local only</span>
+        </div>
+        <div class="warning-box">Output contains credentials. Copy only when you intend to use it, and do not share screenshots or logs.</div>
+        <div class="actions two-up">
+          <button id="convertCpaButton" class="button primary" type="button" disabled>Convert active session</button>
+          <button id="copyCpaButton" class="button ghost" type="button" disabled>Copy CPA JSON</button>
+        </div>
+        <label class="field-label" for="cpaOutput">CPA output</label>
+        <textarea id="cpaOutput" class="manual-json-input output-area" rows="6" spellcheck="false" readonly placeholder="CPA JSON will appear here after conversion."></textarea>
       </section>
 
       <section class="panel alias-panel">
@@ -187,15 +196,6 @@
         <textarea id="aliasOutput" class="manual-json-input output-area" rows="5" spellcheck="false" readonly placeholder="Generated aliases will appear here."></textarea>
       </section>
 
-      <section class="panel log-panel">
-        <div class="panel-head compact">
-          <h2>Result log</h2>
-          <button id="clearLogButton" class="text-button" type="button">Clear</button>
-        </div>
-        <ol id="resultLog" class="result-log" aria-label="Workspace join results">
-          <li class="empty-log">No workspace attempts yet.</li>
-        </ol>
-      </section>
     </main>
 
     <script src="shared/cpa-converter.js"></script>
